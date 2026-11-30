@@ -51,6 +51,7 @@ const jwtTokens = {
       user_id: '12345',
       preferred_username: 'test',
       administrator: true,
+      superuser: true,
       roles: ['role1', 'role2'],
       exp: tomorrowInSeconds,
     },
@@ -58,6 +59,7 @@ const jwtTokens = {
       userId: '12345',
       username: 'test',
       administrator: true,
+      superuser: true,
       roles: ['role1', 'role2'],
     },
   },
@@ -859,6 +861,13 @@ describe('fetchAuthenticatedUser', () => {
     });
   });
 
+  it('exposes the superuser claim from the token', () => {
+    setJwtCookieTo(jwtTokens.validWithRoles.encoded);
+    return service.fetchAuthenticatedUser().then((user) => {
+      expect(user).toEqual(jwtTokens.validWithRoles.formatted);
+      expect(user.superuser).toBe(true);
+    });
+  });
   it('found a valid token from cache and no call for refresh', () => {
     setJwtCookieTo(jwtTokens.valid.encoded);
     return service.fetchAuthenticatedUser().then((authenticatedUserAccessToken) => {

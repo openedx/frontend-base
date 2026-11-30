@@ -306,4 +306,5 @@ export async function hydrateAuthenticatedUser() {
  * @property {string} username
  * @property {Array} roles
  * @property {boolean} administrator
+ * @property {boolean} [superuser]
  */

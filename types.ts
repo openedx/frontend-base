@@ -147,6 +147,7 @@ export interface User {
   email: string;
   name: string;
   roles: string[];
+  superuser?: boolean;
   userId: number;
   username: string;
   avatar?: string;
