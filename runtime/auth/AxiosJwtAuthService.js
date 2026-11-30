@@ -226,6 +226,7 @@ class AxiosJwtAuthService {
         username: decodedAccessToken.preferred_username,
         roles: decodedAccessToken.roles || [],
         administrator: decodedAccessToken.administrator,
+        superuser: decodedAccessToken.superuser,
         name: decodedAccessToken.name,
       });
       // Sets userId as a custom attribute that will be included with all subsequent log messages.
