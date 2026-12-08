@@ -56,6 +56,11 @@ const messages = defineMessages({
     defaultMessage: 'More',
     description: 'Text for a button that reveals more links and content in the footer.',
   },
+  'menu.link.opens.in.new.tab': {
+    id: 'menu.link.opens.in.new.tab',
+    defaultMessage: 'in a new tab',
+    description: 'Screen-reader-only text appended to a menu link label when the link opens in a new tab.',
+  },
   'header.help': {
     id: 'header.help',
     defaultMessage: 'Help',

@@ -43,12 +43,11 @@ function clickWithoutNavigating(link: HTMLElement) {
 
 const variants = ['hyperlink', 'navLink', 'navDropdownItem', 'dropdownItem'] as const;
 
-// Paragon's Hyperlink defaults target to _self, adds noopener noreferrer to any rel on a _blank
-// link, and appends "in a new tab" to a _blank link's accessible name. The other variants render
-// exactly what LinkMenuItem passes them.
-const plainExpectations = { defaultTarget: null, explicitNoopenerRel: 'noopener', newTabName: 'Account' };
+// Paragon's Hyperlink defaults target to _self and adds noopener noreferrer to any rel on a _blank
+// link. The other variants render the rel LinkMenuItem passes them.
+const plainExpectations = { defaultTarget: null, explicitNoopenerRel: 'noopener', newTabRel: null, newTabName: 'Account in a new tab' };
 const expected = {
-  hyperlink: { defaultTarget: '_self', explicitNoopenerRel: 'noopener noreferrer', newTabName: 'Account in a new tab' },
+  hyperlink: { defaultTarget: '_self', explicitNoopenerRel: 'noopener noreferrer', newTabRel: 'noopener noreferrer', newTabName: 'Account in a new tab' },
   navLink: plainExpectations,
   navDropdownItem: plainExpectations,
   dropdownItem: plainExpectations,
@@ -83,11 +82,11 @@ describe('LinkMenuItem', () => {
       expect(link).not.toHaveAttribute('rel');
     });
 
-    it('defaults rel to noopener noreferrer when opening a new tab', () => {
+    it('adds no rel of its own when opening a new tab', () => {
       renderItem({ role: profileRole, variant, target: '_blank' });
       const link = screen.getByRole('link', { name: expected[variant].newTabName });
       expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link.getAttribute('rel')).toBe(expected[variant].newTabRel);
     });
 
     it('uses an explicit rel unchanged', () => {
@@ -109,7 +108,7 @@ describe('LinkMenuItem', () => {
       const link = screen.getByRole('link', { name: expected[variant].newTabName });
       expect(link).toHaveAttribute('href', '/account');
       expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link.getAttribute('rel')).toBe(expected[variant].newTabRel);
     });
   });
 

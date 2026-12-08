@@ -7,6 +7,7 @@ import { getLinkProps, resolveRouteByRole } from '../../runtime/routing';
 import {
   MenuItemName
 } from '../../types';
+import messages from '../Shell.messages';
 import {
   getItemLabel
 } from './data/utils';
@@ -18,7 +19,7 @@ interface LinkMenuItemProps {
   variant?: 'hyperlink' | 'navLink' | 'navDropdownItem' | 'dropdownItem';
   /** Where to open the link, such as `_blank` for a new tab. */
   target?: React.HTMLAttributeAnchorTarget;
-  /** Link relationship. Defaults to `noopener noreferrer` when `target` is `_blank`. */
+  /** Link relationship, passed through unchanged. */
   rel?: string;
 }
 
@@ -44,36 +45,40 @@ export default function LinkMenuItem({ label, role, url, variant = 'hyperlink', 
   // else is a plain anchor.
   const linkProps = {
     ...getLinkProps(finalUrl),
-    target,
-    // Default rel for new tabs to protect against reverse tabnabbing: without noopener, the
-    // opened page gets a window.opener handle and can redirect this one.
-    rel: rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined),
+    // Paragon types Hyperlink's target as '_blank' | '_self', but it passes any value through to
+    // the anchor. Casting here keeps one source of truth for every variant.
+    target: target as ComponentProps<typeof Hyperlink>['target'],
+    rel,
   };
+
+  // Hyperlink announces new tabs itself. The other variants render the label as is, so they get
+  // the same cue as screen-reader-only text.
+  const newTabCue = target === '_blank' ? (
+    <span className="sr-only"> {intl.formatMessage(messages['menu.link.opens.in.new.tab'])}</span>
+  ) : null;
 
   if (variant === 'hyperlink') {
     return (
-      // Paragon types Hyperlink's target as '_blank' | '_self', but it passes any value through to
-      // the anchor.
-      <Hyperlink {...linkProps} target={target as ComponentProps<typeof Hyperlink>['target']}>
+      <Hyperlink {...linkProps}>
         {finalLabel}
       </Hyperlink>
     );
   } else if (variant === 'navLink') {
     return (
       <NavLink {...linkProps} active={location.pathname.replace(/\/$/, '') === finalUrl.replace(/\/$/, '')}>
-        {finalLabel}
+        {finalLabel}{newTabCue}
       </NavLink>
     );
   } else if (variant === 'navDropdownItem') {
     return (
       <NavDropdown.Item {...linkProps}>
-        {finalLabel}
+        {finalLabel}{newTabCue}
       </NavDropdown.Item>
     );
   } else if (variant === 'dropdownItem') {
     return (
       <Dropdown.Item {...linkProps}>
-        {finalLabel}
+        {finalLabel}{newTabCue}
       </Dropdown.Item>
     );
   }
