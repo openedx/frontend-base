@@ -1,4 +1,5 @@
 import { Dropdown, Hyperlink, NavDropdown, NavLink } from '@openedx/paragon';
+import { ComponentProps } from 'react';
 import { useIntl } from 'react-intl';
 import { useLocation } from 'react-router-dom';
 
@@ -6,6 +7,7 @@ import { getLinkProps, resolveRouteByRole } from '../../runtime/routing';
 import {
   MenuItemName
 } from '../../types';
+import messages from '../Shell.messages';
 import {
   getItemLabel
 } from './data/utils';
@@ -15,9 +17,13 @@ interface LinkMenuItemProps {
   role?: string;
   url?: string;
   variant?: 'hyperlink' | 'navLink' | 'navDropdownItem' | 'dropdownItem';
+  /** Where to open the link, such as `_blank` for a new tab. */
+  target?: React.HTMLAttributeAnchorTarget;
+  /** Link relationship, passed through unchanged. */
+  rel?: string;
 }
 
-export default function LinkMenuItem({ label, role, url, variant = 'hyperlink' }: LinkMenuItemProps) {
+export default function LinkMenuItem({ label, role, url, variant = 'hyperlink', target, rel }: LinkMenuItemProps) {
   const intl = useIntl();
   const location = useLocation();
   const finalLabel = getItemLabel(label, intl);
@@ -37,7 +43,19 @@ export default function LinkMenuItem({ label, role, url, variant = 'hyperlink' }
 
   // A path in this site is a react-router Link, so the navigation stays in the client; anything
   // else is a plain anchor.
-  const linkProps = getLinkProps(finalUrl);
+  const linkProps = {
+    ...getLinkProps(finalUrl),
+    // Paragon types Hyperlink's target as '_blank' | '_self', but it passes any value through to
+    // the anchor. Casting here keeps one source of truth for every variant.
+    target: target as ComponentProps<typeof Hyperlink>['target'],
+    rel,
+  };
+
+  // Hyperlink announces new tabs itself. The other variants render the label as is, so they get
+  // the same cue as screen-reader-only text.
+  const newTabCue = target === '_blank' ? (
+    <span className="sr-only"> {intl.formatMessage(messages['menu.link.opens.in.new.tab'])}</span>
+  ) : null;
 
   if (variant === 'hyperlink') {
     return (
@@ -48,19 +66,19 @@ export default function LinkMenuItem({ label, role, url, variant = 'hyperlink' }
   } else if (variant === 'navLink') {
     return (
       <NavLink {...linkProps} active={location.pathname.replace(/\/$/, '') === finalUrl.replace(/\/$/, '')}>
-        {finalLabel}
+        {finalLabel}{newTabCue}
       </NavLink>
     );
   } else if (variant === 'navDropdownItem') {
     return (
       <NavDropdown.Item {...linkProps}>
-        {finalLabel}
+        {finalLabel}{newTabCue}
       </NavDropdown.Item>
     );
   } else if (variant === 'dropdownItem') {
     return (
       <Dropdown.Item {...linkProps}>
-        {finalLabel}
+        {finalLabel}{newTabCue}
       </Dropdown.Item>
     );
   }
