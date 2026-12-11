@@ -45,7 +45,7 @@ export default function LanguageMenu({ className }: LanguageMenuProps) {
         >
           <Icon src={Language} size="sm" />
           {/* Below md the globe stands alone; the aria-label names the language at every width. */}
-          <span className="d-none d-md-inline ml-2">{toggleLabel}</span>
+          <span lang={activeLocale} className="d-none d-md-inline ml-2">{toggleLabel}</span>
         </Dropdown.Toggle>
         <Dropdown.Menu className="overflow-auto" style={{ maxHeight: '320px' }}>
           {languages.map((language) => (
