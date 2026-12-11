@@ -56,6 +56,30 @@ describe('updateSiteLanguage', () => {
     );
   });
 
+  it('should only set the session language once the user preference is saved', async () => {
+    mockGetAuthenticatedUser.mockReturnValue({ username: 'testuser' } as any);
+    let savePreference: (value: unknown) => void = () => {};
+    mockAuthHttpClient.patch.mockImplementation((url: string) => (
+      url.includes('/api/user/v1/preferences/')
+        ? new Promise((resolve) => {
+          savePreference = resolve;
+        })
+        : Promise.resolve({})
+    ));
+
+    const update = updateSiteLanguage('es-419');
+    await Promise.resolve();
+
+    expect(mockAuthHttpClient.patch).toHaveBeenCalledTimes(1);
+    expect(mockAuthHttpClient.patch.mock.calls[0][0]).toContain('/api/user/v1/preferences/');
+
+    savePreference({});
+    await update;
+
+    expect(mockAuthHttpClient.patch).toHaveBeenCalledTimes(2);
+    expect(mockAuthHttpClient.patch.mock.calls[1][0]).toContain('/lang_pref/update_language');
+  });
+
   it('should still set the session language if the user preference patch fails', async () => {
     mockGetAuthenticatedUser.mockReturnValue({ username: 'testuser' } as any);
     mockAuthHttpClient.patch.mockImplementation((url: string) => (

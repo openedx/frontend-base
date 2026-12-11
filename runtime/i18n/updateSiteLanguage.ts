@@ -16,6 +16,11 @@ import { updateLocale } from './lib';
  * Both requests are attempted regardless of whether the other one fails, so a failed
  * preference save doesn't prevent the session cookie from being set, and vice versa.
  *
+ * They are sent one after the other, preference first. On every signed-in request, the
+ * LMS copies the language cookie it carries into the preference, and sets the cookie
+ * from the preference on the way out. Sent at once, both requests carry the old cookie,
+ * so whichever is handled last can put the old language back.
+ *
  * @param {string} locale The locale code to switch to (e.g. 'es-419', 'ar').
  * @returns {Promise<void>} Resolves when the switch is complete. Rejects with an
  *                          AggregateError of the failures if any request fails.
@@ -28,17 +33,20 @@ export async function updateSiteLanguage(locale: string): Promise<void> {
   // network requests. This ensures that the UI reflects the change without delay.
   updateLocale(locale);
 
-  const requests = [setSessionLanguage(locale)];
+  const failures: unknown[] = [];
+  const attempt = async (request: () => Promise<void>) => {
+    try {
+      await request();
+    } catch (error) {
+      failures.push(error);
+    }
+  };
 
   // Save the preference for authenticated users.
   if (user !== null) {
-    requests.push(patchUserPreferences(user.username, locale));
+    await attempt(() => patchUserPreferences(user.username, locale));
   }
-
-  const results = await Promise.allSettled(requests);
-  const failures = results
-    .filter((result) => result.status === 'rejected')
-    .map((result) => (result as PromiseRejectedResult).reason);
+  await attempt(() => setSessionLanguage(locale));
 
   if (failures.length > 0) {
     throw new AggregateError(failures, `Failed to persist the site language '${locale}'.`);
