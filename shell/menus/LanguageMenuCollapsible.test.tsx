@@ -42,6 +42,17 @@ describe('LanguageMenuCollapsible', () => {
     expect(screen.queryByText(/español/i)).not.toBeInTheDocument();
   });
 
+  it('marks each language name with its own language', async () => {
+    const user = userEvent.setup();
+    renderCollapsible();
+
+    expect(screen.getByText('English')).toHaveAttribute('lang', 'en');
+    await user.click(screen.getByText('English'));
+
+    expect((await screen.findByText(/español/i)).closest('button')).toHaveAttribute('lang', 'es-419');
+    expect(screen.getByText('العربية').closest('button')).toHaveAttribute('lang', 'ar');
+  });
+
   it('switches to a language picked from the expanded list', async () => {
     const user = userEvent.setup();
     mockUpdateSiteLanguage.mockResolvedValue(undefined);

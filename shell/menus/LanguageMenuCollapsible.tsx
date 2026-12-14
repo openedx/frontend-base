@@ -36,7 +36,7 @@ export default function LanguageMenuCollapsible({ className }: LanguageMenuColla
   const title = (
     <span className="d-flex align-items-center">
       <Icon src={Language} size="sm" />
-      <span className="ml-2">{getLocalizedLanguageName(activeLocale)}</span>
+      <span lang={activeLocale} className="ml-2">{getLocalizedLanguageName(activeLocale)}</span>
     </span>
   );
 

@@ -29,6 +29,8 @@ export default function LanguageMenuItem({
         type="button"
         // .pgn__menu-item is sized for a floating menu; these rows fill their panel instead.
         className="w-100"
+        // Each name is in its own language (WCAG 3.1.2).
+        lang={language.code}
         disabled={disabled}
         aria-current={isActive ? 'true' : undefined}
         onClick={handleClick}
@@ -40,6 +42,7 @@ export default function LanguageMenuItem({
 
   return (
     <Dropdown.Item
+      lang={language.code}
       active={isActive}
       disabled={disabled}
       onClick={handleClick}

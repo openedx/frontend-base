@@ -45,6 +45,17 @@ describe('LanguageMenu', () => {
     expect(screen.getByText('English')).toHaveClass('d-none', 'd-md-inline');
   });
 
+  it('marks each language name with its own language', async () => {
+    const user = userEvent.setup();
+    renderLanguageMenu();
+
+    expect(screen.getByText('English')).toHaveAttribute('lang', 'en');
+    await user.click(screen.getByRole('button', { name: 'Change language: English' }));
+
+    expect(screen.getByText(/español/i)).toHaveAttribute('lang', 'es-419');
+    expect(screen.getByText('العربية')).toHaveAttribute('lang', 'ar');
+  });
+
   it('switches to the selected language', async () => {
     const user = userEvent.setup();
     mockUpdateSiteLanguage.mockResolvedValue(undefined);

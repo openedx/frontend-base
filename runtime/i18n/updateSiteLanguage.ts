@@ -13,8 +13,15 @@ import { updateLocale } from './lib';
  * - For authenticated users, persists the preference to the LMS API.
  * - For all users (authenticated and anonymous), sets the language cookie via the LMS language preference endpoint.
  *
- * Both requests are attempted regardless of whether the other one fails, so a failed
- * preference save doesn't prevent the session cookie from being set, and vice versa.
+ * Both requests are attempted regardless of whether the other one fails. They are sent
+ * one after the other, preference first. On every signed-in request, the LMS copies the
+ * language cookie it carries into the preference, and sets the cookie from the
+ * preference on the way out. Sent at once, both requests carry the old cookie, so
+ * whichever is handled last can put the old language back.
+ *
+ * For the same reason, a signed-in user's language only sticks once the preference is
+ * saved: if that save fails, the LMS sets the cookie back to the stored language, and
+ * the next page load is in it again. The returned AggregateError lets callers say so.
  *
  * @param {string} locale The locale code to switch to (e.g. 'es-419', 'ar').
  * @returns {Promise<void>} Resolves when the switch is complete. Rejects with an
@@ -28,17 +35,20 @@ export async function updateSiteLanguage(locale: string): Promise<void> {
   // network requests. This ensures that the UI reflects the change without delay.
   updateLocale(locale);
 
-  const requests = [setSessionLanguage(locale)];
+  const failures: unknown[] = [];
+  const attempt = async (request: () => Promise<void>) => {
+    try {
+      await request();
+    } catch (error) {
+      failures.push(error);
+    }
+  };
 
   // Save the preference for authenticated users.
   if (user !== null) {
-    requests.push(patchUserPreferences(user.username, locale));
+    await attempt(() => patchUserPreferences(user.username, locale));
   }
-
-  const results = await Promise.allSettled(requests);
-  const failures = results
-    .filter((result) => result.status === 'rejected')
-    .map((result) => (result as PromiseRejectedResult).reason);
+  await attempt(() => setSessionLanguage(locale));
 
   if (failures.length > 0) {
     throw new AggregateError(failures, `Failed to persist the site language '${locale}'.`);
