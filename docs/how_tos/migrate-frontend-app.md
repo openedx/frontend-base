@@ -1129,7 +1129,7 @@ Create a ``turbo.site.json`` at the repository root.  This configures `Turborepo
       "cache": false
     },
     "watch:build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build"],
       "persistent": true,
       "cache": false
     },
@@ -1141,6 +1141,8 @@ Create a ``turbo.site.json`` at the repository root.  This configures `Turborepo
   }
 }
 ```
+
+``watch:build`` depends on its own package's ``build``, so turbo builds each watched package once before starting its watcher.  This covers packages that your app doesn't list as a dependency, which ``^build`` alone would leave unbuilt.
 
 The file is named ``turbo.site.json`` rather than ``turbo.json`` to avoid conflicts with turbo v2's workspace validation.  When a site repository includes your app as an npm workspace, turbo scans for ``turbo.json`` in each package directory and rejects root task syntax (``//#``) and configs without ``"extends"``.  By using a different filename, the config is invisible to turbo during workspace runs, and only activated via the Makefile when running standalone (see below).
 
