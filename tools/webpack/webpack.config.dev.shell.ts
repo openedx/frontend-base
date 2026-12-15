@@ -45,8 +45,8 @@ const config: Configuration = {
       {
         test: /\.(js|jsx|ts|tsx)$/,
         include: [
-          /shell/,
-          /runtime/,
+          path.resolve(process.cwd(), 'shell'),
+          path.resolve(process.cwd(), 'runtime'),
           path.resolve(process.cwd(), 'types'),
           resolvedSiteConfigPath,
         ],

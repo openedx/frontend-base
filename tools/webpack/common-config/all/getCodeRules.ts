@@ -3,13 +3,20 @@ import ReactRefreshTypeScript from 'react-refresh-typescript';
 
 import { RuleSetRule } from 'webpack';
 
+const NODE_MODULES = /[\\/]node_modules[\\/]/;
+
+/** The project's own code, including packages mounted as workspaces. */
+export const isProjectCode = (resource: string) => !NODE_MODULES.test(resource);
+
+export const FRONTEND_BASE = /[\\/]node_modules[\\/]@openedx[\\/]frontend-base[\\/]/;
+
 export default function getCodeRules(mode: 'dev' | 'production', resolvedSiteConfigPath: string) {
   const rules: RuleSetRule[] = [
     {
       test: /\.(js|jsx|ts|tsx)$/,
       include: [
-        /src/,
-        /node_modules\/@openedx\/frontend-base/,
+        isProjectCode,
+        FRONTEND_BASE,
         resolvedSiteConfigPath,
       ],
       use: {
