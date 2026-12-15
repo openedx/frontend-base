@@ -55,6 +55,8 @@ const config: Configuration = {
     ],
   },
   optimization: {
+    // Both entries load on the same page, so they must share one runtime for hot updates to work.
+    runtimeChunk: 'single',
     splitChunks: {
       chunks: 'all',
     },
