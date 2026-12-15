@@ -2,6 +2,13 @@
 Compile TypeScript before publishing and adopt tgz-based local development
 ##########################################################################
 
+Status
+======
+
+Accepted
+
+Decision 1 is superseded by `ADR 0019`_ for packages published as source.
+
 Summary
 =======
 
@@ -134,3 +141,4 @@ The ``test-site`` project contains reference tooling that automates detecting
 new tarballs and reinstalling them during development.
 
 .. _autoinstall tool: https://github.com/openedx/frontend-dev-utils/blob/main/tools/autoinstall/README.md
+.. _ADR 0019: 0019-publish-packages-as-source.rst
