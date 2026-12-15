@@ -1154,9 +1154,12 @@ Create a ``nodemon.json`` at the repository root.  This configures the ``watch:b
   "watch": [
     "src"
   ],
-  "ext": "js,jsx,ts,tsx,scss"
+  "ext": "js,jsx,ts,tsx,scss",
+  "runOnChangeOnly": true
 }
 ```
+
+``runOnChangeOnly`` keeps nodemon from building as soon as it starts.  Turbo already builds each package once at that point, and two builds of the same package running at the same time can corrupt its ``dist/``.
 
 Add workspace-aware scripts
 ----------------------------

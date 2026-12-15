@@ -38,7 +38,7 @@
     "prepack": "npm run build",
     "test": "jest",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json && tsc --noEmit -p tools/tsconfig.json",
-    "watch:build": "nodemon --exec 'npm run build'",
+    "watch:build": "nodemon --on-change-only --exec 'npm run build'",
     "watch:docs": "nodemon --watch docs/template --watch README.md --exec npm run docs",
     "watch:pack": "nodemon --exec 'npm run pack'",
     "i18n_extract": "npm run build && node ./dist/tools/cli/openedx.js formatjs extract --include=shell"
