@@ -1,4 +1,4 @@
-import { ReactNode, useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState, useCallback } from 'react';
 
 import { AUTHENTICATED_USER_CHANGED, getAuthenticatedUser } from '../auth';
 import { getSiteConfig } from '../config';
@@ -68,20 +68,24 @@ export default function SiteProvider({ children }: SiteProviderProps) {
   useTrackColorSchemeChoice();
   const [themeState, themeDispatch] = useTheme();
 
+  const setThemeVariant = useCallback((themeVariant: string, persist = true) => {
+    themeDispatch(themeActions.setThemeVariant(themeVariant));
+
+    if (persist) {
+      // Persist selected theme variant to localStorage.
+      window.localStorage.setItem(SELECTED_THEME_VARIANT_KEY, themeVariant);
+    }
+  }, [themeDispatch]);
+
   const siteContextValue = useMemo(() => ({
     authenticatedUser,
     siteConfig,
     locale,
     theme: {
       state: themeState,
-      setThemeVariant: (themeVariant: string) => {
-        themeDispatch(themeActions.setThemeVariant(themeVariant));
-
-        // Persist selected theme variant to localStorage.
-        window.localStorage.setItem(SELECTED_THEME_VARIANT_KEY, themeVariant);
-      },
+      setThemeVariant,
     },
-  }), [authenticatedUser, siteConfig, locale, themeState, themeDispatch]);
+  }), [authenticatedUser, siteConfig, locale, themeState, setThemeVariant]);
 
   if (!themeState?.isThemeLoaded) {
     return null;

@@ -1,10 +1,10 @@
-import {
+import React, {
   useCallback, useEffect, useReducer, useState,
 } from 'react';
 
 import { SELECTED_THEME_VARIANT_KEY } from '../../constants';
 import { logError } from '../../../logging';
-import { themeActions, themeReducer } from '../../reducers';
+import { themeActions, themeReducer, ThemeState } from '../../reducers';
 import { ThemeVariants, ThemeDefaults } from '../../../../types';
 import { isEmptyObject } from './utils';
 
@@ -93,14 +93,14 @@ export const getDefaultThemeVariant = (themeVariants: ThemeVariants | undefined,
  * // Dispatch an action to change the theme variant
  * dispatch(themeActions.setThemeVariant('dark'));
  */
-const useTheme = () => {
+const useTheme = (): [ThemeState, React.Dispatch<React.ReducerAction<typeof themeReducer>>] => {
   const themeConfig = useThemeConfig();
   const {
     core: themeCore,
     defaults: themeVariantDefaults,
     variants: themeVariants,
   } = themeConfig;
-  const initialThemeState = {
+  const initialThemeState: ThemeState = {
     isThemeLoaded: false,
     themeVariant: getDefaultThemeVariant(themeVariants, themeVariantDefaults)?.name,
   };

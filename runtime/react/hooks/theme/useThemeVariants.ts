@@ -20,7 +20,7 @@ const useThemeVariants = ({
   onDarkModeSystemPreferenceChange,
 }: {
   themeVariants: ThemeVariants | undefined;
-  currentThemeVariant: string;
+  currentThemeVariant?: string;
   onComplete: () => void;
   onDarkModeSystemPreferenceChange: (prefersDarkMode: boolean) => void;
 }) => {
