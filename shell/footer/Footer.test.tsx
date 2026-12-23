@@ -39,6 +39,30 @@ describe('Footer', () => {
     expect(screen.getByRole('img', { name: /powered by/i })).toBeInTheDocument();
   });
 
+  it('labels the top slot\'s reveal button "More" when the slot has no label option', () => {
+    setSiteConfig({
+      ...baseSiteConfig,
+      apps: [
+        footerApp,
+        {
+          appId: 'test-app',
+          slots: [
+            {
+              slotId: 'org.openedx.frontend.slot.footer.desktopTop.v1',
+              id: 'test-app.revealedLink',
+              op: WidgetOperationTypes.APPEND,
+              element: <a href="https://example.com/help">Revealed link</a>,
+            },
+          ],
+        },
+      ],
+    });
+
+    renderFooter();
+
+    expect(screen.getByTestId('helpToggleButton')).toHaveTextContent('More');
+  });
+
   it('replaces the entire footer when desktopLayout.v1 widget is replaced', () => {
     setSiteConfig({
       ...baseSiteConfig,

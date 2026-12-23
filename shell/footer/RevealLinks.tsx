@@ -2,14 +2,16 @@ import { Button, Collapsible } from '@openedx/paragon';
 import { ExpandLess, ExpandMore } from '@openedx/paragon/icons';
 import { ReactNode, useState } from 'react';
 
-import { useLayoutOptions, useWidgets } from '../../runtime';
+import { useIntl, useLayoutOptions, useWidgets } from '../../runtime';
+import { getItemLabel } from '../menus/data/utils';
 import messages from '../Shell.messages';
 
 export default function RevealLinks() {
+  const intl = useIntl();
   const widgets = useWidgets();
   const options = useLayoutOptions();
 
-  const label: any = options.label ?? messages['footer.revealLinks.more'];
+  const label = getItemLabel(options.label ?? messages['footer.revealLinks.more'], intl);
 
   if (widgets.length === 0) {
     return (
