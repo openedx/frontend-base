@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import { getProvidesAsStrings } from '../runtime';
 import useActiveRoles from '../runtime/react/hooks/useActiveRoles';
 import { providesFullWidthRolesId } from './constants';
@@ -11,9 +9,7 @@ import { providesFullWidthRolesId } from './constants';
  */
 export default function useIsFullWidth(): boolean {
   const activeRoles = useActiveRoles();
+  const fullWidthRoles = getProvidesAsStrings(providesFullWidthRolesId);
 
-  return useMemo(() => {
-    const fullWidthRoles = getProvidesAsStrings(providesFullWidthRolesId);
-    return fullWidthRoles.some(role => activeRoles.includes(role));
-  }, [activeRoles]);
+  return fullWidthRoles.some(role => activeRoles.includes(role));
 }
