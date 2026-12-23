@@ -11,6 +11,7 @@ export {
   providesCourseBarMasqueradeRolesId,
 } from './header';
 export { homeRole, providesChromelessRolesId } from './constants';
+export { default as Logo } from './Logo';
 export { default as LinkMenuItem } from './menus/LinkMenuItem';
 export { default as NavDropdownMenuSlot } from './menus/NavDropdownMenuSlot';
 export { default as shellApp } from './app';

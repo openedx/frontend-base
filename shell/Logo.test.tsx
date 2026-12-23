@@ -70,6 +70,37 @@ describe('Logo component', () => {
     expect(image).toHaveAttribute('src', 'https://edx-cdn.org/v3/default/logo.svg');
   });
 
+  it('names the link after the site by default', async () => {
+    mergeSiteConfig({ siteName: 'Example Site' });
+    renderWithRouter(<Logo />);
+
+    expect(screen.getByRole('link', { name: 'Example Site' })).toContainElement(screen.getByRole('img'));
+  });
+
+  it('names the link with the alternative text it is given', async () => {
+    renderWithRouter(<Logo alt="Example Studio" />);
+
+    expect(screen.getByRole('link', { name: 'Example Studio' })).toContainElement(screen.getByRole('img'));
+  });
+
+  it('shows its children beside the image, inside the link', async () => {
+    renderWithRouter(<Logo className="text-decoration-none"><span>Studio</span></Logo>);
+
+    const link = screen.getByRole('link');
+    expect(link).toContainElement(screen.getByRole('img'));
+    expect(link).toContainElement(screen.getByText('Studio'));
+    expect(link).toHaveClass('text-decoration-none');
+  });
+
+  it('adds no classes of its own to the link, with or without children', async () => {
+    const { unmount } = renderWithRouter(<Logo />);
+    const bareClasses = screen.getByRole('link').className;
+    unmount();
+
+    renderWithRouter(<Logo><span>Studio</span></Logo>);
+    expect(screen.getByRole('link').className).toBe(bareClasses);
+  });
+
   it('navigates to the home route in the client when an app provides one', async () => {
     mergeSiteConfig({
       apps: [{
