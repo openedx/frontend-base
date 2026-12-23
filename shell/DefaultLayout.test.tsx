@@ -67,6 +67,18 @@ describe('DefaultLayout', () => {
     expect(courseNavigationBar.compareDocumentPosition(content!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it('gives the header and the bars the page as their parent, so a sticky one stays for its whole length', () => {
+    setSiteConfig({ ...baseSiteConfig, apps: [shellApp, barsApp] });
+
+    const { container } = renderLayout();
+
+    const page = container.querySelector('#main-content')!.parentElement;
+
+    expect(container.querySelector('header')!.parentElement).toBe(page);
+    expect(screen.getByText('Masquerade Bar').parentElement).toBe(page);
+    expect(screen.getByText('Course Navigation Bar').parentElement).toBe(page);
+  });
+
   it('keeps both bars when the header main widget is replaced', () => {
     setSiteConfig({
       ...baseSiteConfig,
