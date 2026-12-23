@@ -3,6 +3,7 @@ import { ComponentProps } from 'react';
 import { useIntl } from 'react-intl';
 import { useLocation } from 'react-router-dom';
 
+import { useActiveRoles } from '../../runtime';
 import { getLinkProps, resolveRouteByRole } from '../../runtime/routing';
 import {
   MenuItemName
@@ -13,19 +14,27 @@ import {
 } from './data/utils';
 
 interface LinkMenuItemProps {
+  /** The link element's `id`, a stable hook for tests and styles. */
+  id?: string;
   label: MenuItemName;
   role?: string;
   url?: string;
   variant?: 'hyperlink' | 'navLink' | 'navDropdownItem' | 'dropdownItem';
+  /**
+   * The roles of the link's section, for the `navLink` variant. The link is current on its own URL, and also while
+   * any of these roles is active: a tab that stays lit on every page under it.
+   */
+  sectionRoles?: string[];
   /** Where to open the link, such as `_blank` for a new tab. */
   target?: React.HTMLAttributeAnchorTarget;
   /** Link relationship, passed through unchanged. */
   rel?: string;
 }
 
-export default function LinkMenuItem({ label, role, url, variant = 'hyperlink', target, rel }: LinkMenuItemProps) {
+export default function LinkMenuItem({ id, label, role, url, variant = 'hyperlink', sectionRoles = [], target, rel }: LinkMenuItemProps) {
   const intl = useIntl();
   const location = useLocation();
+  const activeRoles = useActiveRoles();
   const finalLabel = getItemLabel(label, intl);
 
   let finalUrl: string | null | undefined;
@@ -45,6 +54,7 @@ export default function LinkMenuItem({ label, role, url, variant = 'hyperlink', 
   // else is a plain anchor.
   const linkProps = {
     ...getLinkProps(finalUrl),
+    id,
     // Paragon types Hyperlink's target as '_blank' | '_self', but it passes any value through to
     // the anchor. Casting here keeps one source of truth for every variant.
     target: target as ComponentProps<typeof Hyperlink>['target'],
@@ -64,8 +74,11 @@ export default function LinkMenuItem({ label, role, url, variant = 'hyperlink', 
       </Hyperlink>
     );
   } else if (variant === 'navLink') {
+    const isCurrent = location.pathname.replace(/\/$/, '') === finalUrl.replace(/\/$/, '')
+      || sectionRoles.some((sectionRole) => activeRoles.includes(sectionRole));
+
     return (
-      <NavLink {...linkProps} active={location.pathname.replace(/\/$/, '') === finalUrl.replace(/\/$/, '')}>
+      <NavLink {...linkProps} active={isCurrent} aria-current={isCurrent ? 'page' : undefined}>
         {finalLabel}{newTabCue}
       </NavLink>
     );

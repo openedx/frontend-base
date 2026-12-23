@@ -3,6 +3,10 @@ import { getActiveRoles } from '../../config';
 import { ACTIVE_ROLES_CHANGED } from '../../constants';
 import useSiteEvent from './useSiteEvent';
 
+/**
+ * The roles that are active right now: those of the matched routes and those of the widgets on the page. The
+ * component renders again when they change.
+ */
 const useActiveRoles = () => {
   const [roles, setRoles] = useState<string[]>(getActiveRoles());
   /* Stabilize the callback so useSiteEvent doesn't unsubscribe + resubscribe on every render.

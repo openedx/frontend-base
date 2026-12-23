@@ -1,13 +1,14 @@
 import '@testing-library/jest-dom';
 import { ComponentProps } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
-import { mergeSiteConfig } from '../../runtime';
+import { mergeSiteConfig, setActiveRouteRoles } from '../../runtime';
 import { IntlProvider } from '../../runtime/i18n';
 import LinkMenuItem from './LinkMenuItem';
 
 const accountRole = 'org.openedx.frontend.role.linkMenuItemTest.account';
+const passwordRole = 'org.openedx.frontend.role.linkMenuItemTest.password';
 const profileRole = 'org.openedx.frontend.role.linkMenuItemTest.profile';
 const externalUrl = 'https://apps.example.com/profile/';
 
@@ -75,6 +76,12 @@ describe('LinkMenuItem', () => {
       expect(screen.getByTestId('location')).toHaveTextContent('/home');
     });
 
+    it('puts the id on the link', () => {
+      renderItem({ role: accountRole, variant, id: 'account-link' });
+
+      expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('id', 'account-link');
+    });
+
     it('renders neither target nor rel by default', () => {
       renderItem({ role: profileRole, variant });
       const link = screen.getByRole('link', { name: 'Account' });
@@ -122,7 +129,58 @@ describe('LinkMenuItem', () => {
   it('marks the nav link active on its own route', () => {
     renderItem({ role: accountRole, variant: 'navLink' }, '/account/');
 
-    expect(screen.getByRole('link', { name: 'Account' })).toHaveClass('active');
+    const link = screen.getByRole('link', { name: 'Account' });
+    expect(link).toHaveClass('active');
+    expect(link).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('leaves the nav link unmarked on another route', () => {
+    renderItem({ role: accountRole, variant: 'navLink' }, '/account/password');
+
+    const link = screen.getByRole('link', { name: 'Account' });
+    expect(link).not.toHaveClass('active');
+    expect(link).not.toHaveAttribute('aria-current');
+  });
+
+  describe('with sectionRoles', () => {
+    afterEach(() => {
+      act(() => setActiveRouteRoles([]));
+    });
+
+    it('marks the nav link active while one of the roles is, wherever the link goes', () => {
+      renderItem({ role: accountRole, variant: 'navLink', sectionRoles: [accountRole, passwordRole] }, '/account/password');
+
+      const link = screen.getByRole('link', { name: 'Account' });
+      expect(link).not.toHaveClass('active');
+
+      act(() => setActiveRouteRoles([passwordRole]));
+      expect(link).toHaveClass('active');
+      expect(link).toHaveAttribute('aria-current', 'page');
+
+      act(() => setActiveRouteRoles([profileRole]));
+      expect(link).not.toHaveClass('active');
+      expect(link).not.toHaveAttribute('aria-current');
+    });
+
+    it('marks it active from the start when a role already is', () => {
+      act(() => setActiveRouteRoles([passwordRole]));
+      renderItem({ role: accountRole, variant: 'navLink', sectionRoles: [passwordRole] }, '/account/password');
+
+      expect(screen.getByRole('link', { name: 'Account' })).toHaveClass('active');
+    });
+
+    it('still marks it active on its own URL when none of the roles is', () => {
+      renderItem({ role: accountRole, variant: 'navLink', sectionRoles: [passwordRole] }, '/account/');
+
+      expect(screen.getByRole('link', { name: 'Account' })).toHaveClass('active');
+    });
+
+    it('goes by the URL alone when the list is empty', () => {
+      act(() => setActiveRouteRoles([passwordRole]));
+      renderItem({ role: accountRole, variant: 'navLink', sectionRoles: [] }, '/account/password');
+
+      expect(screen.getByRole('link', { name: 'Account' })).not.toHaveClass('active');
+    });
   });
 
   it('renders nothing when no app or external route provides the role', () => {

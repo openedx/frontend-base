@@ -119,6 +119,7 @@ export {
   ErrorPage,
   LoginRedirect,
   PageWrap,
+  useActiveRoles,
   useSiteEvent,
   useAuthenticatedUser,
   useSiteConfig,
