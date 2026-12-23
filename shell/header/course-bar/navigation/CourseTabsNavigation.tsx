@@ -8,10 +8,11 @@ import {
   findActiveTab,
   getCourseHomeCourseMetadata,
 } from '../data/service';
-import { Container, Nav, Navbar, Skeleton } from '@openedx/paragon';
+import { Nav, Navbar, Skeleton } from '@openedx/paragon';
 import messages from './messages';
 import { isClientRoute } from '../utils';
 import './course-tabs-navigation.scss';
+import ChromeContainer from '../../../ChromeContainer';
 
 interface ResolvedTab extends CourseTab {
   pathname: string;
@@ -56,7 +57,7 @@ const CourseTabsNavigation = () => {
 
   return (
     <Navbar expand="sm" className="course-tabs-navigation pb-0" aria-label={intl.formatMessage(messages.courseMaterial)}>
-      <Container fluid size="xl">
+      <ChromeContainer>
         <Nav
           variant="tabs"
           activeKey={currentTab}
@@ -81,7 +82,7 @@ const CourseTabsNavigation = () => {
           </Navbar.Collapse>
           <Slot id="org.openedx.frontend.slot.header.courseNavigationBar.extraContent.v1" />
         </Nav>
-      </Container>
+      </ChromeContainer>
     </Navbar>
   );
 };

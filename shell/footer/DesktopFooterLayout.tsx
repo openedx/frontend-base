@@ -1,4 +1,5 @@
 import { Slot } from '../../runtime';
+import ChromeContainer from '../ChromeContainer';
 import CenterLinks from './CenterLinks';
 import LeftLinks from './LeftLinks';
 import LegalNotices from './LegalNotices';
@@ -10,7 +11,7 @@ export default function DesktopFooterLayout() {
   return (
     <footer className="d-flex flex-column align-items-stretch">
       <Slot id="org.openedx.frontend.slot.footer.desktopTop.v1" layout={RevealLinks} />
-      <div className="py-3 px-3 d-flex gap-5 justify-content-between align-items-stretch">
+      <ChromeContainer className="py-3 d-flex gap-5 justify-content-between align-items-stretch">
         <div className="flex-basis-0 d-flex align-items-start">
           <div className="d-flex gap-3 align-items-center">
             <Slot id="org.openedx.frontend.slot.footer.desktopLeftLinks.v1" layout={LeftLinks} />
@@ -28,7 +29,7 @@ export default function DesktopFooterLayout() {
             <PoweredBy />
           </div>
         </div>
-      </div>
+      </ChromeContainer>
     </footer>
   );
 }
