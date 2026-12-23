@@ -1,5 +1,5 @@
 import { useIntl } from '@openedx/frontend-base';
-import { Alert, Container } from '@openedx/paragon';
+import { Alert } from '@openedx/paragon';
 import { useParams } from 'react-router-dom';
 
 import { MasqueradeContext } from './MasqueradeContext';
@@ -7,6 +7,7 @@ import MasqueradeWidget from './masquerade-widget';
 import { formatErrorMessage, useMasqueradeState } from './hooks';
 import StudioLink from './StudioLink';
 import messages from './messages';
+import ChromeContainer from '../../../ChromeContainer';
 
 export default function MasqueradeBar() {
   const { formatMessage } = useIntl();
@@ -24,21 +25,21 @@ export default function MasqueradeBar() {
     <MasqueradeContext.Provider value={masquerade}>
       <div role="region" aria-label={formatMessage(messages.ariaLabel)}>
         <div className="bg-primary text-white">
-          <Container fluid size="xl">
+          <ChromeContainer>
             <div className="py-3 d-md-flex justify-content-end align-items-start">
               <div className="align-items-center flex-grow-1 d-md-flex mx-1 my-1">
                 <MasqueradeWidget />
               </div>
               <StudioLink courseId={courseId} unitId={unitId} />
             </div>
-          </Container>
+          </ChromeContainer>
         </div>
         {errorMessage && (
-          <Container fluid size="xl" className="mt-3">
+          <ChromeContainer className="mt-3">
             <Alert variant="warning" role="alert" dismissible={false} className="mb-0">
               {formatErrorMessage(formatMessage, errorMessage)}
             </Alert>
-          </Container>
+          </ChromeContainer>
         )}
       </div>
     </MasqueradeContext.Provider>

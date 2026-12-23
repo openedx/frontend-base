@@ -1,15 +1,13 @@
-import { Container } from '@openedx/paragon';
 import classNames from 'classnames';
 import { useMediaQuery } from 'react-responsive';
 import { Slot } from '../../../runtime';
+import ChromeContainer from '../../ChromeContainer';
 
 export default function DesktopLayout() {
   const isMobile = useMediaQuery({ maxWidth: 768 });
 
   return (
-    <Container
-      fluid
-      size="xl"
+    <ChromeContainer
       className={classNames(
         'align-items-center justify-content-between',
         isMobile ? 'd-none' : 'd-flex'
@@ -21,6 +19,6 @@ export default function DesktopLayout() {
       <div className="d-flex align-items-center">
         <Slot id="org.openedx.frontend.slot.header.desktopRight.v1" />
       </div>
-    </Container>
+    </ChromeContainer>
   );
 }

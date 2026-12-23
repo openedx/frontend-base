@@ -10,7 +10,8 @@ export {
   providesCourseBarRolesId,
   providesCourseBarMasqueradeRolesId,
 } from './header';
-export { homeRole, providesChromelessRolesId } from './constants';
+export { homeRole, providesChromelessRolesId, providesFullWidthRolesId } from './constants';
+export { default as useIsFullWidth } from './useIsFullWidth';
 export { default as LinkMenuItem } from './menus/LinkMenuItem';
 export { default as NavDropdownMenuSlot } from './menus/NavDropdownMenuSlot';
 export { default as shellApp } from './app';

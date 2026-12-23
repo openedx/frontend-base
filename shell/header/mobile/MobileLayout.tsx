@@ -1,10 +1,11 @@
-import { Button, Container, Nav } from '@openedx/paragon';
+import { Button, Nav } from '@openedx/paragon';
 import { MenuIcon } from '@openedx/paragon/icons';
 import classNames from 'classnames';
 import { useCallback, useState } from 'react';
 import { FocusOn } from 'react-focus-on';
 import { useMediaQuery } from 'react-responsive';
 import { Slot } from '../../../runtime';
+import ChromeContainer from '../../ChromeContainer';
 
 export default function MobileLayout() {
   const isMobile = useMediaQuery({ maxWidth: 768 });
@@ -16,9 +17,7 @@ export default function MobileLayout() {
 
   return (
     <>
-      <Container
-        fluid
-        size="xl"
+      <ChromeContainer
         className={classNames(
           'align-items-center justify-content-between',
           isMobile ? 'd-flex' : 'd-none',
@@ -36,7 +35,7 @@ export default function MobileLayout() {
         <div className="d-flex flex-grow-1 flex-basis-0 justify-content-end align-items-center">
           <Slot id="org.openedx.frontend.slot.header.mobileRight.v1" />
         </div>
-      </Container>
+      </ChromeContainer>
       {/* scrollLock would put data-scroll-locked on <body>, whose scrollbar compensation
           margin collapses the page on mobile. This menu is inline, so it doesn't need it. */}
       {mobileOpen && (
@@ -45,11 +44,11 @@ export default function MobileLayout() {
           onClickOutside={() => setMobileOpen(false)}
           onEscapeKey={() => setMobileOpen(false)}
         >
-          <Container fluid size="xl">
+          <ChromeContainer>
             <Nav className="flex-column">
               <Slot id="org.openedx.frontend.slot.header.mobileMenuLinks.v1" />
             </Nav>
-          </Container>
+          </ChromeContainer>
         </FocusOn>
       )}
     </>
