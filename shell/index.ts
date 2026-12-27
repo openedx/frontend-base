@@ -4,6 +4,7 @@ export { Footer, footerApp } from './footer';
 export {
   Header,
   HelpButton,
+  SkipLink,
   headerApp,
   helpButtonSlotOperation,
   helpWidgetId,
