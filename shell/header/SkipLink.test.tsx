@@ -1,8 +1,7 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { IntlProvider } from '../../runtime/i18n';
-import SkipLink from './SkipLink';
+import { IntlProvider, SkipLink } from '@openedx/frontend-base';
 
 function renderSkipLink(page: React.ReactNode = null) {
   return render(
@@ -29,10 +28,12 @@ describe('SkipLink', () => {
     expect(screen.getByRole('link', { name: 'Skip to main content.' })).toHaveAttribute('href', '#main-content');
   });
 
-  it('moves focus to the main landmark and makes it focusable', async () => {
+  it('moves keyboard focus to the main landmark and makes it focusable', async () => {
     const user = userEvent.setup();
     renderSkipLink(<main>Content</main>);
-    await user.click(screen.getByRole('link'));
+    await user.tab();
+    expect(screen.getByRole('link')).toHaveFocus();
+    await user.keyboard('{Enter}');
     const main = screen.getByRole('main');
     expect(main).toHaveFocus();
     expect(main).toHaveAttribute('tabindex', '-1');
