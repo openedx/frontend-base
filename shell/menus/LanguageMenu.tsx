@@ -44,8 +44,16 @@ export default function LanguageMenu({ className }: LanguageMenuProps) {
           aria-label={formatMessage(messages.languageMenuToggle, { language: toggleLabel })}
         >
           <Icon src={Language} size="sm" />
-          {/* Below md the globe stands alone; the aria-label names the language at every width. */}
-          <span lang={activeLocale} className="d-none d-md-inline ml-2">{toggleLabel}</span>
+          {/* Below lg the globe stands alone, so the header fits narrower windows;
+              the aria-label names the language at every width. The cap keeps a long
+              language name from pushing the header wider than the window. */}
+          <span
+            lang={activeLocale}
+            className="d-none d-lg-inline-block text-truncate align-middle ml-2"
+            style={{ maxWidth: '6rem' }}
+          >
+            {toggleLabel}
+          </span>
         </Dropdown.Toggle>
         <Dropdown.Menu className="overflow-auto" style={{ maxHeight: '320px' }}>
           {languages.map((language) => (

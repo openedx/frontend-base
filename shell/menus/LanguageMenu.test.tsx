@@ -42,7 +42,7 @@ describe('LanguageMenu', () => {
 
     const toggle = screen.getByRole('button', { name: 'Change language: English' });
     expect(toggle.querySelector('svg')).toBeInTheDocument();
-    expect(screen.getByText('English')).toHaveClass('d-none', 'd-md-inline');
+    expect(screen.getByText('English')).toHaveClass('d-none', 'd-lg-inline-block');
   });
 
   it('marks each language name with its own language', async () => {

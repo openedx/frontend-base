@@ -5,9 +5,10 @@ import { useCallback, useState } from 'react';
 import { FocusOn } from 'react-focus-on';
 import { useMediaQuery } from 'react-responsive';
 import { Slot } from '../../../runtime';
+import { headerMobileMaxWidth } from '../constants';
 
 export default function MobileLayout() {
-  const isMobile = useMediaQuery({ maxWidth: 768 });
+  const isMobile = useMediaQuery({ maxWidth: headerMobileMaxWidth });
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
   const handleMobileButtonClick = useCallback(() => {
