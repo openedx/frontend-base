@@ -1,12 +1,18 @@
 import { Button } from '@openedx/paragon';
 
-import { getLinkProps, getUrlByRouteRole, useSiteConfig, useIntl } from '../../../runtime';
+import { getAppConfig, getLinkProps, getUrlByRouteRole, useSiteConfig, useIntl } from '../../../runtime';
 import { registerRole } from '../../constants';
+import { appId } from '../constants';
 import messages from '../../Shell.messages';
 
 export default function RegisterButton({ ...props }) {
   const config = useSiteConfig();
   const intl = useIntl();
+
+  // Hide registration links when SHOW_REGISTRATION_LINKS is explicitly false.
+  if (getAppConfig(appId).SHOW_REGISTRATION_LINKS === false) {
+    return null;
+  }
 
   // Prefer the route provided by an installed authentication app, falling back
   // to the registration page served by the LMS.
