@@ -2,9 +2,10 @@ import { Container } from '@openedx/paragon';
 import classNames from 'classnames';
 import { useMediaQuery } from 'react-responsive';
 import { Slot } from '../../../runtime';
+import { headerMobileMaxWidth } from '../constants';
 
 export default function DesktopLayout() {
-  const isMobile = useMediaQuery({ maxWidth: 768 });
+  const isMobile = useMediaQuery({ maxWidth: headerMobileMaxWidth });
 
   return (
     <Container

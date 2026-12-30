@@ -5,9 +5,19 @@ import { useCallback, useState } from 'react';
 import { FocusOn } from 'react-focus-on';
 import { useMediaQuery } from 'react-responsive';
 import { Slot } from '../../../runtime';
+import { headerMobileMaxWidth, headerPrimaryLinksMenuMinWidth } from '../constants';
 
 export default function MobileLayout() {
-  const isMobile = useMediaQuery({ maxWidth: 768 });
+  const isMobile = useMediaQuery({ maxWidth: headerMobileMaxWidth });
+  // 769-991px used to get the desktop layout, so apps register their
+  // navigation only as desktop primary links; surface those links in
+  // the hamburger menu in that band. At <=768px the existing
+  // mobileMenuLinks contract is unchanged, so apps that register
+  // their own mobile links do not get duplicates.
+  const showPrimaryLinksInMenu = useMediaQuery({
+    minWidth: headerPrimaryLinksMenuMinWidth,
+    maxWidth: headerMobileMaxWidth,
+  });
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
   const handleMobileButtonClick = useCallback(() => {
@@ -47,6 +57,9 @@ export default function MobileLayout() {
         >
           <Container fluid size="xl">
             <Nav className="flex-column">
+              {showPrimaryLinksInMenu && (
+                <Slot id="org.openedx.frontend.slot.header.primaryLinks.v1" />
+              )}
               <Slot id="org.openedx.frontend.slot.header.mobileMenuLinks.v1" />
             </Nav>
           </Container>

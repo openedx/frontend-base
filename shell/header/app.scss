@@ -18,3 +18,13 @@ header {
     padding-left: 0;
   }
 }
+
+// Below xl, tighter nav-link padding keeps a header with several primary
+// links (plus search, help, user and language menus) inside the window
+// instead of pushing its right end off-screen.
+@media (max-width: 1199.98px) {
+  header .nav-link {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
