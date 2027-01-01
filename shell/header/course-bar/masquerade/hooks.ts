@@ -12,10 +12,8 @@ import {
   postMasqueradeOptions,
 } from './data/api';
 import {
-  CourseHomeCourseMetadata,
-  courseHomeCourseMetadataQueryKey,
+  courseHomeCourseMetadataQueryOptions,
   findActiveTab,
-  getCourseHomeCourseMetadata,
 } from '../data/service';
 import { isClientRoute } from '../utils';
 import messages from './messages';
@@ -158,10 +156,7 @@ export function useMasqueradeState(courseId: string): MasqueradeState {
       /* The course-tabs metadata is the source of truth for "what pages this
        * user can see in this course."  Fetch the post-masquerade tabs and
        * redirect to the first one if the current path no longer appears. */
-      const meta = await queryClient.fetchQuery<CourseHomeCourseMetadata>({
-        queryKey: courseHomeCourseMetadataQueryKey(courseId),
-        queryFn: () => getCourseHomeCourseMetadata(courseId),
-      });
+      const meta = await queryClient.fetchQuery(courseHomeCourseMetadataQueryOptions(courseId));
       const fallback = meta.tabs[0];
       if (!fallback) {
         return;

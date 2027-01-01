@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Slot, useIntl } from '../../../../runtime';
 import {
   CourseTab,
-  courseHomeCourseMetadataQueryKey,
+  courseHomeCourseMetadataQueryOptions,
   findActiveTab,
   getCourseHomeCourseMetadata,
 } from '../data/service';
@@ -24,10 +24,9 @@ const CourseTabsNavigation = () => {
   const intl = useIntl();
 
   const { data = { tabs: [] }, isLoading } = useQuery({
-    queryKey: courseHomeCourseMetadataQueryKey(courseId),
+    ...courseHomeCourseMetadataQueryOptions(courseId),
+    // Call through the module export so tests mocking getCourseHomeCourseMetadata intercept it.
     queryFn: () => getCourseHomeCourseMetadata(courseId),
-    retry: 2,
-    enabled: !!courseId,
   });
 
   const { tabs } = data;
